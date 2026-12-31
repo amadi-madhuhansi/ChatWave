@@ -1,17 +1,29 @@
 //const express = require("express");
 import express from "express";
-import dotenv from "dotenv";
+import "dotenv/config";
+import User from "./models/user.model.js";
+import connectDB from "./lib/db.js";
+import {clerkMiddleware} from "@clerk/express";
+import cors from "cors";
+import dns from "node:dns";
 
-import authRoutes from "./routes/auth.route.js";
-import messageRoutes from "./routes/message.route.js";
-
-dotenv.config();
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const app= express();
+
 const PORT = process.env.PORT || 3000;
+const FRONTEND_URL = process.env.FRONTEND_URL;
 
+app.use(express.json());
+app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+app.use(clerkMiddleware());
 
-app.use("/api/auth", authRoutes);
-app.use("/api/messages", messageRoutes);
+app.get("/health", (req, res) => {
+  res.status(200).json({ ok: true });
+});
 
-app.listen(PORT, () =>console.log(`server running on port ${PORT}`));
+app.listen(PORT, () =>{
+    connectDB();
+    console.log(`server running on port ${PORT}`);
+});
+    
